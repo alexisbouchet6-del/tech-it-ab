@@ -23,6 +23,43 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  ia-engine:
+    # moteur IA du Convertisseur (upscayl-bin.exe) compilé pour Windows depuis des sources épinglées
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Outils de compilation croisée (MinGW, Vulkan, glslang)
+        run: sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq mingw-w64 cmake glslang-tools libvulkan-dev
+      - name: Compilation de upscayl-bin.exe
+        run: bash suite/Convertisseur/build-ia-engine.sh ia-out
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ia-engine
+          path: ia-out/upscayl-bin.exe
+
+  convertisseur:
+    needs: ia-engine
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: ia-engine
+          path: ia-out
+      - name: Moteurs (empreintes vérifiées) + compilation + test réel sous Windows
+        shell: pwsh
+        run: ./build/build-convertisseur.ps1 -IaEngine ia-out/upscayl-bin.exe -Tests
+      - name: Installateur + zip portable (non signés ici)
+        shell: pwsh
+        run: ./build/build-convertisseur.ps1 -Package
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: convertisseur-${{ github.sha }}
+          path: |
+            out/Convertisseur-Setup-*.exe
+            out/convertisseur-smoke.txt
+
   build-test:
     runs-on: windows-latest
     steps:
@@ -78,7 +115,7 @@ jobs:
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [secrets-scan, build-test]
+    needs: [secrets-scan, build-test, convertisseur]
     runs-on: windows-latest
     permissions:
       contents: write
@@ -87,25 +124,34 @@ jobs:
       - name: Compilation
         shell: pwsh
         run: ./build/build.ps1
-      - name: Signature (si le certificat est configuré dans les secrets)
+      - uses: actions/download-artifact@v7
+        with:
+          name: ia-engine
+          path: ia-out
+      - name: Compilation du Convertisseur
+        shell: pwsh
+        run: ./build/build-convertisseur.ps1 -IaEngine ia-out/upscayl-bin.exe
+      - name: Signature des exe (si le certificat est configuré dans les secrets)
         shell: pwsh
         env:
           SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
           SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
         run: |
-          if (-not $env:SIGN_PFX_BASE64) { Write-Host 'Pas de certificat : exe non signés.'; exit 0 }
-          $pfx = Join-Path $env:RUNNER_TEMP 'sign.pfx'
-          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGN_PFX_BASE64))
-          $sec = if ([string]::IsNullOrEmpty($env:SIGN_PFX_PASSWORD)) { New-Object System.Security.SecureString } else { ConvertTo-SecureString $env:SIGN_PFX_PASSWORD -AsPlainText -Force }
-          $cert = Get-PfxCertificate -FilePath $pfx -Password $sec
-          Get-ChildItem out -Filter *.exe | ForEach-Object {
-            $s = Set-AuthenticodeSignature -FilePath $_.FullName -Certificate $cert -TimestampServer 'http://timestamp.digicert.com' -HashAlgorithm SHA256
-            if ($s.Status -ne 'Valid' -and $s.Status -ne 'UnknownError') { throw "Signature échouée : $($_.Name) ($($s.Status))" }
-          }
-          Remove-Item $pfx -Force
-          Get-ChildItem out -Filter *.exe | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name } | Set-Content out/SHA256SUMS.txt -Encoding ascii
+          $f = @((Get-ChildItem out -Filter *.exe).FullName) + (Resolve-Path suite/Convertisseur/build/Convertisseur.exe).Path + (Resolve-Path suite/Convertisseur/engines/ia/upscayl-bin.exe).Path
+          ./build/sign.ps1 -Path $f
+      - name: Installateur et zip portable du Convertisseur (avec les exe signés)
+        shell: pwsh
+        run: ./build/build-convertisseur.ps1 -Package
+      - name: Signature de l'installateur + sommes de contrôle
+        shell: pwsh
+        env:
+          SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
+          SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
+        run: |
+          ./build/sign.ps1 -Path (Get-ChildItem out -Filter 'Convertisseur-Setup-*.exe').FullName
+          Get-ChildItem out -File | Where-Object { $_.Extension -in '.exe', '.zip' } | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name } | Set-Content out/SHA256SUMS.txt -Encoding ascii
       - name: Publication de la version
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem out -Filter *.exe).FullName out/SHA256SUMS.txt --generate-notes --title "Tech IT AB / PC Santé AB $env:GITHUB_REF_NAME"
+        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem out -File | Where-Object { $_.Extension -in '.exe', '.zip' }).FullName out/SHA256SUMS.txt --generate-notes --title "Tech IT AB / PC Santé AB / Convertisseur $env:GITHUB_REF_NAME"

@@ -2,6 +2,17 @@
 
 Développé by alex.b
 
+## 1.8.3 — 16/12/2026
+
+### Nouveau logiciel de la suite : Convertisseur 1.1.1 (signé)
+- Convertisseur de fichiers par lots, 100 % en local : audio, vidéo, images (dont HEIC), PDF et documents Office (via Microsoft Office installé), amélioration des photos par IA (Real-ESRGAN, 4K ou 1080p). Sources dans `suite/Convertisseur/`.
+- La CI compile le moteur IA `upscayl-bin.exe` pour Windows depuis des sources épinglées par commit (`suite/Convertisseur/build-ia-engine.sh`, job `ia-engine`), télécharge les autres moteurs (FFmpeg, Magick.NET, PDFium, modèle Real-ESRGAN) en **vérifiant leur empreinte SHA-256** (`build/build-convertisseur.ps1`), puis exécute un test réel sous Windows (`suite/Convertisseur/tests/ConvSmoke.cs`).
+- La release signe `Convertisseur.exe`, `upscayl-bin.exe` et l'installateur avec le certificat E539400F, et publie `Convertisseur-Setup-1.1.1.exe` + `Convertisseur-portable-1.1.1.zip`.
+- Signature factorisée dans `build/sign.ps1` (même comportement : `.pfx` avec ou sans mot de passe, horodatage DigiCert).
+
+### Tech IT AB / PC Santé AB
+- Aucun changement fonctionnel. Version portée à 1.8.3 pour rester alignée sur l'étiquette de la release (la mise à jour intégrée compare la version de l'appli à la dernière release).
+
 ## 1.8.2 — 27/11/2026
 
 ### Certificat de signature de code (empreinte épinglée)

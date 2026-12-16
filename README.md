@@ -4,7 +4,7 @@
 
 Développé by alex.b
 
-Deux applications Windows compilées à partir du même code :
+Deux applications Windows compilées à partir du même code, plus le **Convertisseur** (voir plus bas) :
 
 | Édition | Public | Contenu |
 |---|---|---|
@@ -14,6 +14,8 @@ Deux applications Windows compilées à partir du même code :
 **Cloisonnement.** PC Santé AB est compilé avec le symbole `POSTE` à partir d'une liste blanche de fichiers : le code de Nmap, des clients, du parc, de GLPI, du coffre, du Multi-PC, de l'Active Directory et du secours n'est pas masqué, il est **absent de l'exécutable**. La CI le vérifie à chaque compilation (inspection des types de `PCSanteAB.exe`).
 
 **Protection « sous mon nom ».** Au démarrage, chaque édition vérifie sa propre signature Authenticode contre l'empreinte épinglée d'alex.b (`Ed.SignThumb`). Une copie modifiée, recompilée ou re-signée par un tiers passe en « copie non autorisée » : bandeau d'avertissement et désactivation des fonctions sensibles (Cyber, labo, supervision). C'est un garde-fou qui détecte et bride une copie trafiquée — il ne rend pas le binaire inviolable ; la protection réelle reste la signature du certificat et le dépôt source privé.
+
+**Convertisseur** (`suite/Convertisseur/`) : conversion de fichiers par lots, 100 % en local (audio, vidéo, images dont HEIC, PDF, documents Office via Microsoft Office) et amélioration des photos par IA (Real-ESRGAN, 4K ou 1080p). Les moteurs tiers (FFmpeg, Magick.NET, PDFium, modèle Real-ESRGAN) sont téléchargés par la CI avec vérification SHA-256 ; le moteur IA est compilé depuis des sources épinglées. Licences : `suite/Convertisseur/engines/LICENCES.txt`.
 
 ## Sommaire
 

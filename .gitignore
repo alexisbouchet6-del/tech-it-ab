@@ -32,3 +32,8 @@ desktop.ini
 
 # Tests : certificat auto-signé des faux serveurs
 tests/*.pem
+
+# Convertisseur : moteurs téléchargés / compilés par la CI (empreintes épinglées dans build/build-convertisseur.ps1)
+suite/Convertisseur/engines/*
+!suite/Convertisseur/engines/LICENCES.txt
+obj-convertisseur/

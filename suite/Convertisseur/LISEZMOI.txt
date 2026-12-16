@@ -1,0 +1,43 @@
+Convertisseur {VERSION} - Développé by alex.b
+
+RÔLE : convertir des fichiers par lots, 100 % en local (aucun envoi sur Internet).
+Glisse des fichiers ou des dossiers dans la fenêtre, choisis le format, clique CONVERTIR.
+
+FORMATS
+- Audio  (MP3, WAV, FLAC, AAC/M4A, OGG, OPUS, WMA, AIFF, AMR, AC3) -> MP3, WAV, FLAC, M4A, OGG, OPUS, WMA
+- Vidéo  (MP4, MKV, AVI, MOV, WEBM, WMV, FLV, M4V, MPG, 3GP, TS, MTS, VOB) -> MP4, MKV, AVI, MOV, WEBM, WMV, GIF animé,
+          ou extraction du son : MP3, WAV, M4A, FLAC, OGG
+- Images (JPG, PNG, WEBP, BMP, GIF, TIFF, ICO, HEIC/HEIF iPhone) -> JPG, PNG, WEBP, BMP, GIF, TIFF, ICO, PDF
+          option : toutes les images dans un seul PDF (une page par image, page au format A4 maximum)
+- PDF    -> Word (DOCX), texte (TXT), images PNG / JPG (une image par page : nom_p001.png…)
+- Word   (DOC, DOCX, ODT, RTF, TXT) -> PDF, DOCX, DOC, ODT, RTF, TXT
+- Excel  (XLS, XLSX, ODS, CSV) -> PDF, XLSX, XLS, ODS, CSV (feuille active, séparateur « ; »)
+- PowerPoint (PPT, PPTX, ODP) -> PDF, PPTX, PPT, ODP
+Les documents passent par Microsoft Office installé sur le PC (Word, Excel, PowerPoint), en arrière-plan.
+
+AMÉLIORER LA QUALITÉ DES IMAGES PAR IA (nouveau en 1.1.0)
+- Case « Améliorer la qualité des images par IA » (format de sortie JPG, PNG, WEBP, BMP ou TIFF).
+- Modèle Real-ESRGAN x4plus : agrandit x4 en recréant les détails (contours, textures), puis ajuste au cadre :
+  4K = 3840 x 2160 (2160 x 3840 en portrait), 1080p = 1920 x 1080.
+- Auto (par défaut) : 4K ; 1080p si la photo est trop petite pour un 4K net (agrandissement > x5) ou si l'IA est indisponible.
+- Exemple : photo 854 x 480 -> 3840 x 2160. Résultat : « nom (IA 4K).jpg ». L'original n'est pas touché.
+- Utilise la carte graphique (Vulkan) : 5 à 60 s par photo selon le PC. Sans carte compatible : agrandissement classique en 1080p.
+- Limites : l'IA invente des détails plausibles ; les petits textes et les visages lointains peuvent être déformés.
+  Une image déjà en 4K (ou 1080p) est ignorée.
+
+QUALITÉ : Compacte (fichiers légers), Standard (recommandé), Haute (fichiers lourds).
+
+SÉCURITÉ
+- Les fichiers d'origine ne sont jamais modifiés ni écrasés : si le nom existe déjà, le résultat devient « nom (2).ext ».
+- Macros Office jamais exécutées à l'ouverture des documents. Fichier protégé par mot de passe : refusé proprement.
+- Images : le décodeur est imposé par l'extension (un fichier piégé déguisé en image n'est pas interprété).
+- Sans droits administrateur. Journal : %LOCALAPPDATA%\Convertisseur\convertisseur.log
+
+LIMITES
+- PDF -> Word : conversion faite par Word lui-même, bonne sur un PDF texte, imparfaite sur un PDF complexe ou scanné
+  (un PDF scanné reste une image : pas de reconnaissance de texte).
+- Windows 64 bits uniquement.
+
+Convertisseur-Setup : à installer (menu Démarrer + Bureau).
+Convertisseur-portable : dossier complet à copier tel quel (l'exe a besoin du dossier engines\ à côté de lui).
+Moteurs inclus et licences : engines\LICENCES.txt

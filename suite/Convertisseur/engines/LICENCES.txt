@@ -1,0 +1,20 @@
+Convertisseur - moteurs tiers inclus (Développé by alex.b)
+
+FFmpeg 9.0.2 (ffmpeg.exe, build statique Windows 64 bits distribué par le projet imageio-ffmpeg)
+  Licence : GNU GPL v3 (build --enable-gpl --enable-version3 : x264, x265, LAME, libvpx, libaom, Opus, Vorbis, WebP).
+  Sources : https://ffmpeg.org  ·  https://github.com/imageio/imageio-ffmpeg
+
+Magick.NET 15.1.2 (Magick.NET-Q8-x64.dll, Magick.NET.Core.dll, Magick.Native-Q8-x64.dll) - ImageMagick
+  Licence : Apache 2.0  ·  https://github.com/dlemstra/Magick.NET  ·  https://imagemagick.org/script/license.php
+
+PDFium 161.0.8206 (pdfium.dll, build bblanchon/pdfium-binaries)
+  Licence : BSD-3-Clause / Apache 2.0  ·  https://pdfium.googlesource.com/pdfium  ·  https://github.com/bblanchon/pdfium-binaries
+
+Usage personnel. Pour toute redistribution à des tiers, respecter la GPL v3 de FFmpeg (mise à disposition des sources).
+
+Amélioration par IA (engines\ia)
+  upscayl-bin (upscayl-ncnn, d'après Real-ESRGAN-ncnn-vulkan), compilé pour Windows 64 bits (MinGW, liaison statique)
+    Licence : GNU AGPL v3  ·  https://github.com/upscayl/upscayl-ncnn
+  ncnn (Tencent) : BSD-3-Clause  ·  https://github.com/Tencent/ncnn
+  Modèle realesrgan-x4plus (Real-ESRGAN, Xintao Wang et al.) : BSD-3-Clause  ·  https://github.com/xinntao/Real-ESRGAN
+  Nécessite une carte graphique compatible Vulkan (pilote Intel, AMD ou NVIDIA à jour).
