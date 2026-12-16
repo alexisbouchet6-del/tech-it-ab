@@ -36,7 +36,8 @@ fetch "$SRC/src/ncnn/glslang" https://github.com/KhronosGroup/glslang "$GLSLANG_
 VK="$WORK/vk"; mkdir -p "$VK/include"
 cp -r /usr/include/vulkan "$VK/include/"
 [ -d /usr/include/vk_video ] && cp -r /usr/include/vk_video "$VK/include/"
-LOADER=$(ls /usr/lib/x86_64-linux-gnu/libvulkan.so.1* | head -1)
+LOADERS=(/usr/lib/x86_64-linux-gnu/libvulkan.so.1*); LOADER=${LOADERS[0]}
+[ -f "$LOADER" ] || { echo "libvulkan1 absente (apt install libvulkan-dev)" >&2; exit 1; }
 { echo "LIBRARY vulkan-1.dll"; echo "EXPORTS"; nm -D --defined-only "$LOADER" | awk '$2=="T" && $3 ~ /^vk/ {print $3}'; } > "$VK/vulkan-1.def"
 x86_64-w64-mingw32-dlltool -d "$VK/vulkan-1.def" -l "$VK/libvulkan-1.a"
 
@@ -55,14 +56,17 @@ EOF
 GCCDIR=$(dirname "$(x86_64-w64-mingw32-g++-posix -print-libgcc-file-name)")
 B="$WORK/build"
 # -include cstdint : glslang épinglé antérieur à GCC 13 ; -municode : point d'entrée wmain (chemins Unicode)
+# CMAKE_POLICY_VERSION_MINIMUM : CMake 4 (runners GitHub) refuse les cmake_minimum_required < 3.5 de ncnn/glslang
 cmake -S "$SRC/src" -B "$B" -DCMAKE_TOOLCHAIN_FILE="$WORK/mingw.cmake" \
+  -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
   -DVulkan_INCLUDE_DIR="$VK/include" -DVulkan_LIBRARY="$VK/libvulkan-1.a" \
   -DGLSLANGVALIDATOR_EXECUTABLE="$(command -v glslangValidator)" \
   -DCMAKE_CXX_FLAGS="-include cstdint" \
   -DCMAKE_EXE_LINKER_FLAGS="-static -static-libgcc -static-libstdc++" \
-  -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF > "$WORK/cmake.log"
+  -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF > "$WORK/cmake.log" 2>&1 || { tail -40 "$WORK/cmake.log"; exit 1; }
 # -municode ajouté après la détection du compilateur (le programme de test de CMake n'a pas de wmain)
-cmake "$B" -DCMAKE_EXE_LINKER_FLAGS="-static -static-libgcc -static-libstdc++ -municode" >> "$WORK/cmake.log"
+cmake "$B" -DCMAKE_EXE_LINKER_FLAGS="-static -static-libgcc -static-libstdc++ -municode" >> "$WORK/cmake.log" 2>&1 \
+  || { tail -40 "$WORK/cmake.log"; exit 1; }
 # OpenMP lié en statique (sinon libgomp-1.dll serait requise)
 sed -i "s#$GCCDIR/libgomp.dll.a#$GCCDIR/libgomp.a#g" "$B/CMakeFiles/upscayl-bin.dir/linkLibs.rsp" 2>/dev/null || true
 cmake --build "$B" -j"$(nproc)" > "$WORK/make.log" || { tail -40 "$WORK/make.log"; exit 1; }
