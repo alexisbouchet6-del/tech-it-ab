@@ -32,7 +32,7 @@ jobs:
         run: sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq mingw-w64 cmake glslang-tools libvulkan-dev
       - name: Compilation de upscayl-bin.exe
         run: bash suite/Convertisseur/build-ia-engine.sh ia-out
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: ia-engine
           path: ia-out/upscayl-bin.exe
@@ -52,7 +52,7 @@ jobs:
       - name: Installateur + zip portable (non signés ici)
         shell: pwsh
         run: ./build/build-convertisseur.ps1 -Package
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: convertisseur-${{ github.sha }}
@@ -100,7 +100,7 @@ jobs:
           $r = @('./build','./suite/AmiOps/cle-secours') | ForEach-Object { Invoke-ScriptAnalyzer -Path $_ -Recurse -Severity Error }
           $r | Format-Table -AutoSize
           if ($r) { exit 1 }
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: techitab-${{ github.sha }}
