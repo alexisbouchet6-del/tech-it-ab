@@ -42,7 +42,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: ia-engine
           path: ia-out
@@ -124,7 +124,7 @@ jobs:
       - name: Compilation
         shell: pwsh
         run: ./build/build.ps1
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: ia-engine
           path: ia-out
